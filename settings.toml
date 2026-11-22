@@ -14,6 +14,7 @@ allow_invalid_certs = false
 make_a_wrapped_url = "https://wrapped.devmatei.com/api/v1"
 
 # How long to wait before checking if new scrobbles are available (In seconds)
+# zero disables updates
 scrobble_update_interval = 30
 
 # Your ListenBrainz token. Used to fetch additional info about your library

@@ -11,7 +11,6 @@ mod make_a_wrapped;
 use std::{fs::File, io::Read, process::exit};
 
 use axum::{Router, routing::{get, post}};
-use tokio::signal::unix::{SignalKind, signal};
 use tower_http::{cors::{Any, CorsLayer}, services::{ServeDir}};
 
 use crate::{
@@ -105,11 +104,22 @@ async fn main() {
 
     tokio::spawn(start_backend(state, settings.bind, settings.dist_dir));
 
-    let mut stream = signal(SignalKind::terminate()).expect("Failed to listen to SIGTERM");
+    #[cfg(unix)] {
+        use tokio::signal::unix::{SignalKind, signal};
 
-    tokio::select! {
-        _ = tokio::signal::ctrl_c() => {},
-        _ = stream.recv() => {}
+        let mut stream = signal(SignalKind::terminate()).expect("Failed to listen to SIGTERM");
+
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {},
+            _ = stream.recv() => {}
+        }
+    }
+
+    #[cfg(windows)]
+    {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {},
+        }
     }
 
     println!("Shutting down");

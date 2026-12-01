@@ -65,7 +65,6 @@ html {
     .card-name {
         color: var(--primary-font-color);
         margin: 0;
-        margin-top: 5px;
         font-size: 1.3em;
         font-weight: bold;
         padding-bottom: 5px;

@@ -11,7 +11,7 @@ let [page_start, page_end] = get_page()
 let recent = await api.get_recently_played(page_end-page_start, page_start)
 recent = await recent.json()
 
-let recent_html = document.querySelector("#played-list")
+let recent_html = document.querySelector("#tracks-list")
 let images = new Array()
 
 for (const song of recent) {
@@ -20,9 +20,11 @@ for (const song of recent) {
         .toLocaleString(undefined, { timeZone: localStorage.getItem("timezone") })
 
     recent_html.insertAdjacentHTML("beforeend",
-        `<a href="${track_link(song.id)}">
+        `<a href="${track_link(song.id)}" id="track-entry">
             <div class="track-entry">
-                <img class="track-img">
+                <div class="img-container">
+                    <img class="track-img">
+                </div>
                 <div class="track-contents">
                     <p class="track-title">${song.title}</p>
                     <div class="track-artist link-list"></div>

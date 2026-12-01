@@ -27,9 +27,11 @@ for (let i = 0; i < tracks.length; i++) {
     const track = tracks[i]
 
     list.insertAdjacentHTML("beforeend",
-        `<a href="${track_link(track.id)}">
+        `<a href="${track_link(track.id)}" id="track-entry">
             <div class="track-entry">
-                <img class="track-img">
+                <div class="img-container">
+                    <img class="track-img">
+                </div>
                 <div class="track-contents">
                     <p class="track-title">${track.name}</p>
                     <div class="track-artist link-list"></div>

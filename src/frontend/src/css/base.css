@@ -429,6 +429,19 @@ main {
     margin-right: var(--sidebar-margin);
     top: var(--sidebar-margin);
     height: calc(100vh - 2 * var(--sidebar-margin));
+
+    .description {
+        margin: 0;
+        display: none;
+    }
+
+    @media (min-width: 800px) and (pointer: fine) {
+        &:hover {
+            .description {
+                display: initial;
+            }
+        }
+    }
 }
 
 #global-filter {
@@ -464,15 +477,14 @@ main {
     .isolated-icons {
         display: inherit;
         flex-direction: inherit;
-        /*top for a vertical bar and left for a horizontal bar*/
+        /*top for a vertical bar*/
         margin-top: auto;
-        margin-left: auto;
     }
 
     .nav-link {
         display: flex;
         align-items: center;
-        width: fit-content;
+        width: 100%;
         gap: 12px;
         padding: 10px 10px;
         border-radius: var(--border-radius);
@@ -577,9 +589,13 @@ main {
         width: 100%;
         height: auto;
 
-        .push-end {
-            margin-top: 0;
+        .isolated-icons {
+            /*left for a horizontal bar*/
             margin-left: auto;
+        }
+
+        .nav-link {
+            width: fit-content;
         }
     }
 

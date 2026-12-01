@@ -30,12 +30,12 @@
     }
 
     .track-artist {
-        font-size: 1.3em;
+        font-size: 1em;
         margin-bottom: 8px;
     }
 
     .track-album {
-        font-size: 1em;
+        font-size: 0.9em;
     }
 
     .track-time {

@@ -253,6 +253,7 @@
     display: flex;
     gap: 14px;
     overflow-x: auto;
+    scrollbar-color: var(--secondary-color) var(--bg-color);
 }
 .recent-card {
     width: 250px;
@@ -260,6 +261,7 @@
     object-fit: cover;
     text-decoration: none;
     color: var(--primary-font-color);
+    margin-bottom: 7px;
 }
 .recent-card img {
     width: 100%;

@@ -330,8 +330,15 @@ document.getElementById("submit-filter").addEventListener("click", function () {
         localStorage.setItem("end_ts", end_ts)
     }
 
-    localStorage.setItem("start_time", start_time)
-    localStorage.setItem("end_time", end_time)
+    console.log(start_time, end_time)
+
+    if (Number.isFinite(start_time)) {
+        localStorage.setItem("start_time", start_time)
+    }
+
+    if (Number.isFinite(end_time)) {
+        localStorage.setItem("end_time", end_time)
+    }
 
     let weekdays_arr = new Array
     weekdays.forEach((bool, i) => {

@@ -49,6 +49,7 @@ pub async fn artist_info(
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
     ArtistResponseInclude(include): ArtistResponseInclude,
+    time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let session = &session.read().await;
@@ -65,6 +66,10 @@ pub async fn artist_info(
 
     if let Some(days) = weekdays {
         scrobbles = scrobbles.filter_weekdays(days.set, days.timezone)
+    }
+
+    if let Some(time_range) = time_range {
+        scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
     let (artist_type, gender) = match mbz_artist {

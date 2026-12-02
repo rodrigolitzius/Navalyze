@@ -223,6 +223,24 @@ function setup_timezone_select(select) {
     })
 }
 
+function secs_to_time_format(secs) {
+    let h = Math.floor(secs / (60 * 60) % 24).toString().padStart(2, '0')
+    let m = Math.floor((secs / (60)) % 60).toString().padStart(2, '0')
+    let s = Math.floor((secs) % 60).toString().padStart(2, '0')
+
+    return `${h}:${m}`
+}
+
+function time_format_to_secs(format) {
+    let [h, m, s] = format.toString().split(":")
+
+    h = parseInt(h, 10) * 60 * 60
+    m = parseInt(m, 10) * 60
+    s = parseInt(s, 10) || 0
+
+    return h+m+s
+}
+
 function sleep_ms(time) {
     return new Promise(resolve => {
         setTimeout(resolve, time);
@@ -234,4 +252,4 @@ function logout() {
     localStorage.clear()
 }
 
-export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, load_images, setup_timezone_select, logout }
+export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, load_images, setup_timezone_select, secs_to_time_format, time_format_to_secs, logout }

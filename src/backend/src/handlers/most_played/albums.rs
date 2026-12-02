@@ -5,6 +5,7 @@ pub async fn most_played_albums(
     SessionExtractor(session): SessionExtractor,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let navidrome = &session.read().await.navidrome_interface;
@@ -14,6 +15,10 @@ pub async fn most_played_albums(
 
     if let Some(days) = weekdays {
         scrobbles = scrobbles.filter_weekdays(days.set, days.timezone)
+    }
+
+    if let Some(time_range) = time_range {
+        scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
     let album_stat = AlbumStat::group(&scrobbles);

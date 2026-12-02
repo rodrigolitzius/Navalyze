@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use serde::Deserialize;
-use chrono::{DateTime, Datelike, TimeZone, WeekdaySet};
+use chrono::{DateTime, Datelike, TimeZone, Timelike, WeekdaySet};
 
 use crate::{
     handlers::extract::Range,
@@ -23,6 +23,7 @@ pub struct ScrobbleWithSong<'a> {
 
 pub trait ScrobbleWithSongFilter<'a> {
     fn filter_range(self, range: Range) -> Self;
+    fn filter_time_range<T: TimeZone>(self, range: Range, timezone: T) -> Self;
     fn filter_weekdays<T: TimeZone>(self, weekdays: WeekdaySet, timezone: T) -> Self;
     fn filter_album(self, album_ids: &HashSet<&str>) -> Self;
     fn filter_artist(self, artist_ids: &HashSet<&str>) -> Self;
@@ -41,6 +42,12 @@ pub trait ScrobbleWithSongFilter<'a> {
 impl<'a> ScrobbleWithSongFilter<'a> for Vec<ScrobbleWithSong<'a>> {
     fn filter_range(self, range: Range) -> Self {
         return self.into_iter().filter(|s| range.contains(s.scrobble.submission_time)).collect();
+    }
+
+    fn filter_time_range<T: TimeZone>(self, range: Range, timezone: T) -> Self {
+        self.into_iter().filter(|s|
+            range.contains(s.scrobble.date_time(timezone.clone()).unwrap().num_seconds_from_midnight() as u64)
+        ).collect()
     }
 
     fn filter_weekdays<T: TimeZone>(self, weekdays: WeekdaySet, timezone: T) -> Self {

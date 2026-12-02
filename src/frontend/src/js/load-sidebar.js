@@ -1,5 +1,5 @@
 import { Temporal } from 'temporal-polyfill'
-import { logout, setup_timezone_select } from './util'
+import { logout, secs_to_time_format, setup_timezone_select, time_format_to_secs } from './util'
 import { Api } from './api'
 
 const page = document.getElementById("layout")
@@ -19,6 +19,9 @@ page.insertAdjacentHTML("afterbegin", popover_settings)
 
 document.getElementById("make-a-wrapped-link").hidden = !(localStorage.getItem("make_a_wrapped") == "true")
 
+let start_time = localStorage.getItem("start_time")
+let end_time = localStorage.getItem("end_time")
+
 // ===== Active sidebar item =====
 const current_page = window.location.pathname.split("/").pop() || "dashboard.html"
 const parent_page = {
@@ -37,6 +40,8 @@ document.querySelectorAll("#sidebar a.nav-link").forEach(function (link) {
 const filter_active =
     localStorage.getItem("start_ts") !== null ||
     localStorage.getItem("end_ts") !== null ||
+    localStorage.getItem("start_time") !== null ||
+    localStorage.getItem("end_time") !== null ||
     (localStorage.getItem("weekdays") ?? "").includes("0")
 
 if (filter_active) {
@@ -122,6 +127,26 @@ document.querySelectorAll(".mon, .tue, .wed, .thu, .fri, .sat, .sun").forEach(fu
 
         if (class_name == "sun") {
             weekdays[6] = checked
+        }
+    })
+})
+
+document.querySelectorAll("input#start-time, input#end-time").forEach(function (element) {
+    if (element.id == "start-time" && start_time != null) {
+        element.value = secs_to_time_format(start_time)
+    }
+
+    if (element.id == "end-time" && end_time != null) {
+        element.value = secs_to_time_format(end_time)
+    }
+
+    element.addEventListener("change", function (event) {
+        if (element.id == "start-time") {
+            start_time = time_format_to_secs(event.target.value)
+        }
+
+        if (element.id == "end-time") {
+            end_time = time_format_to_secs(event.target.value)
         }
     })
 })
@@ -305,6 +330,9 @@ document.getElementById("submit-filter").addEventListener("click", function () {
         localStorage.setItem("end_ts", end_ts)
     }
 
+    localStorage.setItem("start_time", start_time)
+    localStorage.setItem("end_time", end_time)
+
     let weekdays_arr = new Array
     weekdays.forEach((bool, i) => {
         if (bool) {
@@ -322,6 +350,8 @@ document.getElementById("submit-filter").addEventListener("click", function () {
 document.getElementById("clear-filter").addEventListener("click", function () {
     localStorage.removeItem("start_ts")
     localStorage.removeItem("end_ts")
+    localStorage.removeItem("start_time")
+    localStorage.removeItem("end_time")
     localStorage.removeItem("weekdays")
 
     window.location.reload()

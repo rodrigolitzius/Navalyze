@@ -26,6 +26,8 @@ class Api {
 
         const start_ts = localStorage.getItem("start_ts") ?? 0
         const end_ts = localStorage.getItem("end_ts") ?? 9999999999
+        const start_time = localStorage.getItem("start_time") ?? 0
+        const end_time = localStorage.getItem("end_time") ?? 86399
         const timezone = localStorage.getItem("timezone") ?? ""
         const weekdays = localStorage.getItem("weekdays") ?? "1,1,1,1,1,1,1"
 
@@ -35,6 +37,8 @@ class Api {
             ...params,
             "a": start_ts,
             "b": end_ts,
+            "start_time": start_time,
+            "end_time": end_time,
             "tz": timezone,
             "weekdays": weekdays_string
         })
@@ -208,7 +212,12 @@ class Api {
     }
 
     get_wrapped(template) {
-        var request = this.new_request(`make-a-wrapped/generate`, {template: template})
+        let params = { }
+        let artist_types = local_storage_artist_types_to_string(localStorage.getItem("artist-types"))
+        if (artist_types) {
+            params.type = artist_types
+        }
+        var request = this.new_request(`make-a-wrapped/generate`, {...params, template: template})
 
         return fetch(request)
     }

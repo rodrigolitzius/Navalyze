@@ -75,6 +75,8 @@ pub enum GraphTypeEnum {
 
 pub struct StartTs(pub u64);
 pub struct EndTS(pub u64);
+pub struct StartTime(pub u64);
+pub struct EndTime(pub u64);
 pub struct Limit(pub usize);
 pub struct Offset(pub usize);
 pub struct Timezone(pub Tz);
@@ -94,6 +96,7 @@ pub struct ResponseFilterWithDefault(pub ResponseFilter);
 pub struct ArtistRolesWithDefault(pub ArtistRole);
 
 pub struct WeekdaysAndTimezone {pub set: WeekdaySet, pub timezone: Tz}
+pub struct TimeRangeAndTimezone {pub range: Range, pub timezone: Tz}
 pub struct GraphTypeAndResolution {pub graph_type: GraphTypeEnum, pub resolution: Option<u64>}
 
 // ============================
@@ -421,6 +424,60 @@ impl<S: Send + Sync> OptionalFromRequestParts<S> for WeekdaysAndTimezone {
     }
 }
 
+impl<S: Send + Sync> OptionalFromRequestParts<S> for TimeRangeAndTimezone {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Option<Self>, Self::Rejection> {
+        let queries = queries_from_request_parts(parts, state).await?;
+
+        let start_time = StartTime::from_query(&queries);
+        let end_time = EndTime::from_query(&queries);
+        let timezone = Timezone::from_query(&queries);
+
+        let times = match (start_time, end_time) {
+            (Ok(st), Ok(et)) => Some((st, et)),
+
+            (Ok(st), Err(e)) => {
+                let et = match e {
+                    ApiError::MissingParameter(_) => EndTime::from_query_default(&queries),
+                    _ => Err(e)
+                }?;
+
+                Some((st, et))
+            },
+
+            (Err(e), Ok(et)) => {
+                let st = match e {
+                    ApiError::MissingParameter(_) => StartTime::from_query_default(&queries),
+                    _ => Err(e)
+                }?;
+
+                Some((st, et))
+            },
+
+            (Err(_), Err(_)) => None
+        };
+
+        let result = match times {
+            Some(v) => {
+                Some((timezone?, v.0, v.1))
+            },
+            None => None
+        };
+
+        return Ok(match result {
+            Some(v) => Some(Self {
+                range: Range {start: v.1.0, end: v.2.0},
+                timezone: v.0.0
+            }),
+            None => None
+        });
+    }
+}
+
 // ============================
 // ======= Query Params =======
 // ============================
@@ -441,6 +498,26 @@ impl QueryParam for EndTS {
             .parse().map_err(|_| ApiError::BadRequest("Failed to parse \"b\" argument".into()))?;
 
         return Ok(Self(end));
+    }
+}
+
+impl QueryParam for StartTime {
+    fn from_query(queries: &HashMap<String, String>) -> Result<Self, ApiError> {
+        let start = queries.get("start_time")
+            .ok_or_else(|| ApiError::MissingParameter("Missing \"start_time\" argument (Starting time)".into()))?
+            .parse().map_err(|_| ApiError::BadRequest("Failed to parse \"start_time\" argument".into()))?;
+
+        return Ok(Self(start));
+    }
+}
+
+impl QueryParam for EndTime {
+    fn from_query(queries: &HashMap<String, String>) -> Result<Self, ApiError> {
+        let start = queries.get("end_time")
+            .ok_or_else(|| ApiError::MissingParameter("Missing \"end_time\" argument (Ending time)".into()))?
+            .parse().map_err(|_| ApiError::BadRequest("Failed to parse \"end_time\" argument".into()))?;
+
+        return Ok(Self(start));
     }
 }
 
@@ -580,6 +657,8 @@ impl QueryParam for GraphType {
 impl Default for Weekdays {fn default() -> Self {return Self(WeekdaySet::ALL)}}
 impl Default for StartTs {fn default() -> Self {return Self(u64::MIN)}}
 impl Default for EndTS {fn default() -> Self {return Self(u64::MAX)}}
+impl Default for StartTime {fn default() -> Self {return Self(0)}}
+impl Default for EndTime {fn default() -> Self {return Self(86399)}}
 impl Default for Limit {fn default() -> Self {return Self(usize::MAX)}}
 impl Default for Offset {fn default() -> Self {return Self(usize::MIN)}}
 impl Default for ArtistRoles {fn default() -> Self {return Self(ArtistRole::ARTIST)}}

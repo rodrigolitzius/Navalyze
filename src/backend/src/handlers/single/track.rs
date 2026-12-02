@@ -5,6 +5,7 @@ pub async fn track_info(
     Path(id): Path<String>,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let navidrome = &session.read().await.navidrome_interface;
@@ -15,6 +16,10 @@ pub async fn track_info(
 
     if let Some(days) = weekdays {
         scrobbles = scrobbles.filter_weekdays(days.set, days.timezone)
+    }
+
+    if let Some(time_range) = time_range {
+        scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
     let timestamps: Vec<u64> = scrobbles.iter().map(|s| s.scrobble.submission_time).collect();

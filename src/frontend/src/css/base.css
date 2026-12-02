@@ -183,8 +183,8 @@ html {
         grid-template-columns: 1fr 1fr;
     }
 
-    input[type="datetime-local"] {
-        width: 100%;
+    input[type="datetime-local"], input[type="time"] {
+        width: 250px;
         margin-top: 6px;
         padding: 9px 10px;
         font: inherit;

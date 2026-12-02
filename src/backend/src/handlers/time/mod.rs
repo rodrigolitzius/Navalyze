@@ -1,7 +1,7 @@
 pub mod prelude {
     pub use crate::{
         handlers::*,
-        handlers::extract::{RangeWithDefault, WeekdaysAndTimezone, Timezone, SessionExtractor, GraphTypeAndResolution},
+        handlers::extract::{RangeWithDefault, WeekdaysAndTimezone, Timezone, SessionExtractor, GraphTypeAndResolution, TimeRangeAndTimezone},
         handlers::time::to_datetime_duration_vec,
         navidrome::interface::scrobble::ScrobbleWithSongFilter,
         analysis::time::group_type

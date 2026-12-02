@@ -1,9 +1,7 @@
 use serde::Serialize;
 
 use crate::{
-    handlers::*,
-    handlers::extract::{WeekdaysAndTimezone, SessionExtractor, RangeWithDefault, ResponseFilterWithDefault},
-    navidrome::interface::{scrobble::ScrobbleWithSongFilter, ArtistRole}
+    handlers::{extract::{RangeWithDefault, ResponseFilterWithDefault, SessionExtractor, TimeRangeAndTimezone, WeekdaysAndTimezone}, *}, navidrome::interface::{ArtistRole, scrobble::ScrobbleWithSongFilter}
 };
 
 #[derive(Serialize)]
@@ -27,6 +25,7 @@ pub async fn recent(
     SessionExtractor(session): SessionExtractor,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let navidrome = &session.read().await.navidrome_interface;
@@ -36,6 +35,10 @@ pub async fn recent(
 
     if let Some(days) = weekdays {
         scrobbles = scrobbles.filter_weekdays(days.set, days.timezone)
+    }
+
+    if let Some(time_range) = time_range {
+        scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
     scrobbles.sort_by(|a, b| { b.scrobble.submission_time.cmp(&a.scrobble.submission_time)});

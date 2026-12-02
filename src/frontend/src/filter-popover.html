@@ -2,6 +2,10 @@
     <h1 class="card-name">Filter</h1>
     <p class="card-desc">Filter your scrobbles based on date and time</p>
     <form>
+        <span>
+            <label><strong>Days of the week</strong></label>
+        </span>
+
         <div class="ts-row space-between">
             <span>
                 <label>M</label>
@@ -41,13 +45,25 @@
 
         <div class="space-between">
             <span>
-                <label for="start-ts">Starting datetime</label>
+                <label for="start-time"><strong>Starting time</strong></label>
+                <input type="time" id="start-time">
+            </span>
+
+            <span>
+                <label for="end-time"><strong>Ending time</strong></label>
+                <input type="time" id="end-time">
+            </span>
+        </div>
+
+        <div class="space-between">
+            <span>
+                <label for="start-ts"><strong>Starting datetime</strong></label>
                 <input type="datetime-local" id="start-ts">
                 <span id="start-input-indicator"></span>
             </span>
 
             <span>
-                <label for="end-ts">Ending datetime</label>
+                <label for="end-ts"><strong>Ending datetime</strong></label>
                 <input type="datetime-local" id="end-ts">
                 <span id="end-input-indicator"></span>
             </span>

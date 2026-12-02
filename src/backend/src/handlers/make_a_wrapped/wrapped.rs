@@ -3,7 +3,7 @@ use reqwest::header;
 
 use crate::{
     handlers::*,
-    handlers::extract::{RangeWithDefault, WeekdaysAndTimezone, SessionExtractor, ArtistRolesWithDefault, MakeAWrappedTemplate},
+    handlers::extract::{RangeWithDefault, WeekdaysAndTimezone, SessionExtractor, ArtistRolesWithDefault, MakeAWrappedTemplate, TimeRangeAndTimezone},
     navidrome::interface::scrobble::ScrobbleWithSongFilter,
 
     analysis::{artists::ArtistStat, tracks::TrackStat, stats::Stats, genres::GenreStat},
@@ -17,6 +17,7 @@ pub async fn make_a_wrapped(
     RangeWithDefault(range): RangeWithDefault,
     ArtistRolesWithDefault(artist_roles): ArtistRolesWithDefault,
     MakeAWrappedTemplate(template): MakeAWrappedTemplate,
+    time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<(StatusCode, HeaderMap, Bytes), ApiError> {
     let make_a_wrapped = (&*state.make_a_wrapped).as_ref()
@@ -29,6 +30,10 @@ pub async fn make_a_wrapped(
 
     if let Some(days) = weekdays {
         scrobbles = scrobbles.filter_weekdays(days.set, days.timezone)
+    }
+
+    if let Some(time_range) = time_range {
+        scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
     let mut artists = ArtistStat::group(&scrobbles, &artist_roles)

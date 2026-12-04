@@ -29,17 +29,12 @@ struct WrappedBody {
 }
 
 #[derive(Serialize)]
-struct PeriodData {
-    label: String
-}
-
-#[derive(Serialize)]
 struct WrappedData {
     artists: Vec<String>,
+    albums: Vec<String>,
     tracks: Vec<String>,
     minutes: u64,
     genre: String,
-    period: PeriodData
 }
 
 #[derive(Deserialize, Serialize)]
@@ -50,7 +45,7 @@ pub struct TemplatesResponse {
 #[derive(Deserialize, Serialize)]
 pub struct TemplateCreator {
     pub name: String,
-    pub website: String
+    pub website: Option<String>
 }
 
 #[derive(Deserialize, Serialize)]
@@ -77,6 +72,7 @@ impl MakeAWrapped {
     pub async fn get_wrapped(
         &self,
         artists: Vec<String>,
+        albums: Vec<String>,
         tracks: Vec<String>,
         minutes: u64,
         genre: &str,
@@ -88,11 +84,8 @@ impl MakeAWrapped {
             format: format.to_format_param().into(),
             template: template.to_string(),
             data: WrappedData {
-                artists, tracks, minutes,
-                genre: genre.to_string(),
-                period: PeriodData {
-                    label: "This is not visible in the generated image. I think".into()
-                }
+                artists, albums, tracks, minutes,
+                genre: genre.to_string()
             }
         };
 

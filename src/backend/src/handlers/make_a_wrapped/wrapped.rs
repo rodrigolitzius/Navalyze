@@ -6,7 +6,7 @@ use crate::{
     handlers::extract::{RangeWithDefault, WeekdaysAndTimezone, SessionExtractor, ArtistRolesWithDefault, MakeAWrappedTemplate, TimeRangeAndTimezone},
     navidrome::interface::scrobble::ScrobbleWithSongFilter,
 
-    analysis::{artists::ArtistStat, tracks::TrackStat, stats::Stats, genres::GenreStat},
+    analysis::{artists::ArtistStat, albums::AlbumStat, tracks::TrackStat, stats::Stats, genres::GenreStat},
 
     make_a_wrapped::WrappedFormat
 };
@@ -42,6 +42,12 @@ pub async fn make_a_wrapped(
 
     artists.sort_by(|a, b| { b.1.played_hours.total_cmp(&a.1.played_hours)});
 
+    let mut albums = AlbumStat::group(&scrobbles)
+        .into_iter()
+        .collect::<Vec<(String, AlbumStat)>>();
+
+    albums.sort_by(|a, b| { b.1.played_hours.total_cmp(&a.1.played_hours)});
+
     let mut tracks = TrackStat::group(&scrobbles)
         .into_iter()
         .collect::<Vec<(String, TrackStat)>>();
@@ -67,6 +73,7 @@ pub async fn make_a_wrapped(
     }
 
     let artists: Vec<String> = artists.into_iter().map(|a| a.1.name).take(5).collect();
+    let albums: Vec<String> = albums.into_iter().map(|a| a.1.name).take(5).collect();
     let tracks: Vec<String> = tracks.into_iter().map(|t| t.1.name).take(5).collect();
     let genres: Vec<String> = genres.into_iter().map(|o| o.1.name).collect::<Vec<String>>();
 
@@ -75,7 +82,7 @@ pub async fn make_a_wrapped(
     let genre = genres.into_iter().next().unwrap_or(String::from("No Genre"));
 
     let wrapped = make_a_wrapped.get_wrapped(
-        artists, tracks,
+        artists, albums, tracks,
         minutes_played, &genre, &wrapped_format,
         wrapped_image, &template
     ).await?;

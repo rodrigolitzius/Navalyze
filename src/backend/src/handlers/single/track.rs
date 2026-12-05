@@ -5,6 +5,7 @@ pub async fn track_info(
     Path(id): Path<String>,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    ResponseSortingWithDefault(response_sorting): ResponseSortingWithDefault,
     time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
@@ -25,22 +26,23 @@ pub async fn track_info(
     let timestamps: Vec<u64> = scrobbles.iter().map(|s| s.scrobble.submission_time).collect();
     let timestamps = response_filter.select(timestamps);
 
-    let songs_stats = TrackStat::group(&scrobbles);
+    let songs_stats = TrackData::group(&scrobbles);
 
-    let mut tracks: Vec<TrackStat> = songs_stats.into_values().collect();
-    tracks.sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
+    let tracks: Vec<Stats<TrackData>> = songs_stats.into_values().collect();
+
+    let tracks = response_sorting.sort(tracks);
+    let tracks = response_filter.select(tracks);
 
     if tracks.is_empty() {
         return Ok(Json(json!([])))
     }
 
     let response = json!({
-        "name": tracks[0].name,
-        "artists": tracks[0].artists,
-        "album": tracks[0].album,
-        "album_id": tracks[0].album_id,
-        "plays": tracks[0].plays,
-        "played_hours": tracks[0].played_hours,
+        "name": tracks[0].data.name,
+        "artists": tracks[0].data.artists,
+        "album": tracks[0].data.album,
+        "album_id": tracks[0].data.album_id,
+        "stats": &tracks[0].stats,
         "timestamps": timestamps
     });
 

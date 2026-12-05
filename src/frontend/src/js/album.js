@@ -31,7 +31,7 @@ build_content_stats(content.querySelector(".content-stats"), [
     { label: "Time played", value: format_hours(album.played_hours) },
 ])
 
-let max = Math.max(...album.tracks.map(item => item.played_hours))
+let max = Math.max(...album.tracks.map(item => item.stats.played_hours))
 
 let track_list = document.getElementById("track-list")
 
@@ -40,13 +40,13 @@ for (const track of album.tracks) {
         `<div class="track">
             <div class="left">
                 <a class="track-title" href="${track_link(track.id)}">${track.name}</a>
-                <p class="track-time" title="${track.plays} plays">${format_hours(track.played_hours)}</p>
+                <p class="track-time" title="${track.stats.plays} plays">${format_hours(track.stats.played_hours)}</p>
             </div>
             <span class="track-bar"</span>
         </div>`
     )
 
-    track_list.querySelector(".track:last-of-type").style.setProperty("--ratio", track.played_hours/max)
+    track_list.querySelector(".track:last-of-type").style.setProperty("--ratio", track.stats.played_hours/max)
 }
 
 let graph_element = document.getElementById("graph")

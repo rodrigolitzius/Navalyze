@@ -42,7 +42,7 @@ for (const album of artist.albums) {
                     <img class="card-img">
                 </div>
                 <p class="card-name">${album.name}</p>
-                <p class="card-footer" title="${album.plays} plays">${format_hours(album.played_hours)}</p>
+                <p class="card-footer" title="${album.stats.plays} plays">${format_hours(album.stats.played_hours)}</p>
             </div>
         </a>`
     )

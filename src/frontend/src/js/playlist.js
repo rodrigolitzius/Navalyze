@@ -37,14 +37,14 @@ build_configurable_graph(
 )
 
 let track_list = document.getElementById("track-list")
-let max = Math.max(...playlist.tracks.map(item => item.played_hours))
+let max = Math.max(...playlist.tracks.map(item => item.stats.played_hours))
 
 const data = playlist.tracks.map((element, index) => ({
     id: element.id,
     name: element.name,
-    plays: element.plays,
-    played_hours: element.played_hours,
-    ratio: element.played_hours/max
+    plays: element.stats.plays,
+    played_hours: element.stats.played_hours,
+    ratio: element.stats.played_hours/max
 }))
 
 function render() {

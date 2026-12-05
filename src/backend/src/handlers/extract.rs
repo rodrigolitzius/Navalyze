@@ -10,7 +10,8 @@ use uuid::Uuid;
 
 use crate::{
     api::{ApiState, Sessions, RwLockLoginSession, error::ApiError},
-    navidrome::interface::ArtistRole
+    navidrome::interface::ArtistRole,
+    analysis::{self, Stats, StatsExt},
 };
 
 trait QueryParam: Sized {
@@ -56,6 +57,11 @@ pub struct ResponseFilter {
     pub offset: usize
 }
 
+pub struct ResponseSorting {
+    pub sorting: analysis::Sorting,
+    pub order: analysis::SortingOrder
+}
+
 #[derive(Clone, Copy)]
 pub struct Range {
     pub start: u64,
@@ -86,6 +92,8 @@ pub struct ArtistRoles(pub ArtistRole);
 pub struct ArtistResponseInclude(pub ArtistResponseType);
 pub struct GraphType(pub GraphTypeEnum);
 pub struct MakeAWrappedTemplate(pub String);
+pub struct Sorting(pub analysis::Sorting);
+pub struct SortingOrder(pub analysis::SortingOrder);
 
 pub struct StartTsWithDefault(pub u64);
 pub struct EndTSWithDefault(pub u64);
@@ -94,6 +102,9 @@ pub struct OffsetWithDefault(pub usize);
 pub struct RangeWithDefault(pub Range);
 pub struct ResponseFilterWithDefault(pub ResponseFilter);
 pub struct ArtistRolesWithDefault(pub ArtistRole);
+pub struct SortingWithDefault(pub analysis::Sorting);
+pub struct SortingOrderWithDefault(pub analysis::SortingOrder);
+pub struct ResponseSortingWithDefault(pub ResponseSorting);
 
 pub struct WeekdaysAndTimezone {pub set: WeekdaySet, pub timezone: Tz}
 pub struct TimeRangeAndTimezone {pub range: Range, pub timezone: Tz}
@@ -286,6 +297,32 @@ impl<S: Send + Sync> FromRequestParts<S> for StartTsWithDefault {
     }
 }
 
+impl<S: Send + Sync> FromRequestParts<S> for SortingWithDefault {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let queries = queries_from_request_parts(parts, state).await?;
+
+        return Ok(Self(Sorting::from_query_default(&queries)?.0));
+    }
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for SortingOrderWithDefault {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let queries = queries_from_request_parts(parts, state).await?;
+
+        return Ok(Self(SortingOrder::from_query_default(&queries)?.0));
+    }
+}
+
 impl<S: Send + Sync> FromRequestParts<S> for EndTSWithDefault {
     type Rejection = ApiError;
 
@@ -362,6 +399,20 @@ impl<S: Send + Sync> FromRequestParts<S> for ResponseFilterWithDefault {
         return Ok(Self(ResponseFilter {
             offset: OffsetWithDefault::from_request_parts(parts, state).await?.0,
             limit: LimitWithDefault::from_request_parts(parts, state).await?.0
+        }));
+    }
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for ResponseSortingWithDefault {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        return Ok(Self(ResponseSorting {
+            sorting: SortingWithDefault::from_request_parts(parts, state).await?.0,
+            order: SortingOrderWithDefault::from_request_parts(parts, state).await?.0
         }));
     }
 }
@@ -651,6 +702,43 @@ impl QueryParam for GraphType {
     }
 }
 
+impl QueryParam for Sorting {
+    fn from_query(queries: &HashMap<String, String>) -> Result<Self, ApiError> {
+        let graph_type: &str = queries.get("sort")
+            .ok_or_else(|| ApiError::MissingParameter("'sort' not specified.".into()))?;
+
+        let result = match graph_type {
+            "recent" => analysis::Sorting::Recent,
+            "play_time" => analysis::Sorting::PlayTime,
+            "play_count" => analysis::Sorting::PlayCount,
+            v => {
+                return Err(ApiError::BadRequest(
+                    format!("{} on 'sort' parameter is not valid", v)));
+            }
+        };
+
+        return Ok(Self(result))
+    }
+}
+
+impl QueryParam for SortingOrder {
+    fn from_query(queries: &HashMap<String, String>) -> Result<Self, ApiError> {
+        let graph_type: &str = queries.get("order")
+            .ok_or_else(|| ApiError::MissingParameter("'order' not specified.".into()))?;
+
+        let result = match graph_type {
+            "asc" => analysis::SortingOrder::Ascending,
+            "desc" => analysis::SortingOrder::Descending,
+            v => {
+                return Err(ApiError::BadRequest(
+                    format!("{} on 'order' parameter is not valid", v)));
+            }
+        };
+
+        return Ok(Self(result))
+    }
+}
+
 // ============================
 // ====== Param Defaults ======
 // ============================
@@ -662,6 +750,8 @@ impl Default for EndTime {fn default() -> Self {return Self(86399)}}
 impl Default for Limit {fn default() -> Self {return Self(usize::MAX)}}
 impl Default for Offset {fn default() -> Self {return Self(usize::MIN)}}
 impl Default for ArtistRoles {fn default() -> Self {return Self(ArtistRole::ARTIST)}}
+impl Default for Sorting {fn default() -> Self {return Self(analysis::Sorting::PlayTime)}}
+impl Default for SortingOrder {fn default() -> Self {return Self(analysis::SortingOrder::Descending)}}
 
 // ============================
 // ========== Other ===========
@@ -673,8 +763,14 @@ impl Range {
 }
 
 impl ResponseFilter {
-    pub fn select<'a, T>(&self, response: Vec<T>) -> Vec<T>{
+    pub fn select<'a, T>(&self, response: Vec<T>) -> Vec<T> {
         return response.into_iter().skip(self.offset).take(self.limit).collect();
+    }
+}
+
+impl ResponseSorting {
+    pub fn sort<T>(&self, response: Vec<Stats<T>>) -> Vec<Stats<T>> {
+        return response.sort(&self.sorting, &self.order);
     }
 }
 

@@ -1,10 +1,11 @@
 use crate::handlers::most_played::prelude::*;
-use crate::analysis::tracks::TrackStat;
+use crate::analysis::tracks::TrackData;
 
 pub async fn most_played_tracks(
     SessionExtractor(session): SessionExtractor,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    ResponseSortingWithDefault(response_sorting): ResponseSortingWithDefault,
     time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
@@ -21,12 +22,11 @@ pub async fn most_played_tracks(
         scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
-    let tracks_stat = TrackStat::group(&scrobbles);
+    let tracks_stat = TrackData::group(&scrobbles)
+        .into_values().collect::<Vec<Stats<TrackData>>>();
 
-    let mut all_tracks: Vec<TrackStat> = tracks_stat.into_values().collect();
+    let response = response_sorting.sort(tracks_stat);
+    let response = response_filter.select(response);
 
-    all_tracks.sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
-    let select = response_filter.select(all_tracks);
-
-    return Ok(Json(serde_json::to_value(select).unwrap()));
+    return Ok(Json(serde_json::to_value(response).unwrap()));
 }

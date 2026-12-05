@@ -1,6 +1,7 @@
+use crate::analysis::StatsData;
 use crate::handlers::single::prelude::*;
 use crate::handlers::extract::{ArtistResponseInclude, ArtistResponseType};
-use crate::analysis::albums::AlbumStat;
+use crate::analysis::albums::AlbumData;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -8,9 +9,8 @@ struct ResponseAlbum {
     name: String,
     artist: String,
     id: String,
-    plays: u64,
-    played_hours: f64,
-    year: Option<u64>
+    year: Option<u64>,
+    stats: StatsData
 }
 
 #[derive(Serialize)]
@@ -19,7 +19,6 @@ struct ResponseArtist {
     pub id: String
 }
 
-
 #[derive(Serialize)]
 struct ResponseTrack {
     pub id: String,
@@ -27,8 +26,7 @@ struct ResponseTrack {
     pub artists: Vec<ResponseArtist>,
     pub album: String,
     pub album_id: String,
-    pub played_hours: f64,
-    pub plays: u64,
+    stats: StatsData
 }
 
 #[derive(Serialize)]
@@ -48,6 +46,7 @@ pub async fn artist_info(
     Path(id): Path<String>,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    ResponseSortingWithDefault(response_sorting): ResponseSortingWithDefault,
     ArtistResponseInclude(include): ArtistResponseInclude,
     time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
@@ -84,45 +83,45 @@ pub async fn artist_info(
     let mut tracks_response: Option<Vec<ResponseTrack>> = None;
 
     if include.contains(ArtistResponseType::ALBUMS) {
-        albums_response = Some(
-            AlbumStat::group(&scrobbles).into_values().map(|album| {
-                played_hours += album.played_hours;
-                plays += album.plays;
+        let albums: Vec<Stats<AlbumData>> = AlbumData::group(&scrobbles).into_values().map(|album| {
+            played_hours += album.stats.played_hours;
+            plays += album.stats.plays;
+            album
+        }).collect();
 
-                ResponseAlbum {
-                    artist: album.artist,
-                    id: album.id,
-                    name: album.name,
-                    played_hours: album.played_hours,
-                    plays: album.plays,
-                    year: None
-                }
+        let albums = response_sorting.sort(albums);
+
+        albums_response = Some(albums.into_iter().map(|album|
+            ResponseAlbum {
+                artist: album.data.artist,
+                id: album.data.id,
+                name: album.data.name,
+                year: None,
+                stats: album.stats
             }).collect()
         );
-
-        albums_response.as_mut().unwrap().sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
     }
 
     if include.contains(ArtistResponseType::TRACKS) {
-        tracks_response = Some(
-            TrackStat::group(&scrobbles).into_values().map(|track| {
-                played_hours += track.played_hours;
-                plays += track.plays;
+        let tracks = TrackData::group(&scrobbles).into_values().map(|track| {
+            played_hours += track.stats.played_hours;
+            plays += track.stats.plays;
+            track
+        }).collect();
 
-                ResponseTrack {
-                    artists: track.artists.into_iter()
-                        .map(|t| ResponseArtist {id: t.id, name: t.name}).collect(),
-                    id: track.id,
-                    name: track.name,
-                    album: track.album,
-                    album_id: track.album_id,
-                    played_hours: track.played_hours,
-                    plays: track.plays
-                }
+        let tracks = response_sorting.sort(tracks);
+
+        tracks_response = Some(tracks.into_iter().map(|track|
+            ResponseTrack {
+                artists: track.data.artists.into_iter()
+                    .map(|t| ResponseArtist {id: t.id, name: t.name}).collect(),
+                id: track.data.id,
+                name: track.data.name,
+                album: track.data.album,
+                album_id: track.data.album_id,
+                stats: track.stats
             }).collect()
         );
-
-        tracks_response.as_mut().unwrap().sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
     }
 
     let result = Response {

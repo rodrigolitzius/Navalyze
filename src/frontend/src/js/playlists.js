@@ -22,7 +22,7 @@ for (const playlist of playlists) {
                     <img class="card-img">
                 </div>
                 <p class="card-name">${playlist.name}</p>
-                <p class="card-footer" title="${playlist.plays} plays">${format_hours(playlist.played_hours)}</p>
+                <p class="card-footer" title="${playlist.stats.plays} plays">${format_hours(playlist.stats.played_hours)}</p>
             </div>
         </a>`
     )

@@ -1,7 +1,7 @@
 pub mod prelude {
     pub use crate::{
         handlers::*,
-        handlers::extract::{RangeWithDefault, ResponseFilterWithDefault, WeekdaysAndTimezone, SessionExtractor, ArtistRolesWithDefault, TimeRangeAndTimezone},
+        handlers::extract::{RangeWithDefault, ResponseFilterWithDefault, WeekdaysAndTimezone, SessionExtractor, ArtistRolesWithDefault, TimeRangeAndTimezone, ResponseSortingWithDefault},
         navidrome::interface::scrobble::ScrobbleWithSongFilter
     };
 }

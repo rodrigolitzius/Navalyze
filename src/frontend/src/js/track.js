@@ -40,8 +40,8 @@ if (Array.isArray(track)) {
     }
 
     build_content_stats(content.querySelector(".content-stats"), [
-        { label: "Plays", value: `${track.plays}` },
-        { label: "Time played", value: format_hours(track.played_hours) },
+        { label: "Plays", value: `${track.stats.plays}` },
+        { label: "Time played", value: format_hours(track.stats.played_hours) },
     ])
 }
 

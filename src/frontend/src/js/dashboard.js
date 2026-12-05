@@ -24,7 +24,7 @@ async function fill_featured_item(entry, featured_id, href) {
             <div class="list-featured-text">
                 <p class="list-featured-name">${entry.name}</p>
             </div>
-            <span class="list-featured-stat" title="${entry.plays} plays">${format_hours(entry.played_hours)}</span>
+            <span class="list-featured-stat" title="${entry.stats.plays} plays">${format_hours(entry.stats.played_hours)}</span>
         </div>
     `
 
@@ -58,7 +58,7 @@ async function fill_ranked_list(entries, list_id, featured_id, href) {
             <div class="ranked-info">
                 <p class="ranked-name">${entry.name}</p>
             </div>
-            <span class="ranked-stat" title="${entry.plays} plays">${format_hours(entry.played_hours)}</span>
+            <span class="ranked-stat" title="${entry.stats.plays} plays">${format_hours(entry.stats.played_hours)}</span>
         `
 
         list.insertAdjacentHTML("beforeend",

@@ -50,7 +50,7 @@ async function genres_graphs(graph_div, type_selection) {
 
     let doughnut_api_data = {}
     for (const genre of genres) {
-        doughnut_api_data[`${genre.name}`] = genre.played_hours
+        doughnut_api_data[`${genre.name}`] = genre.stats.played_hours
     }
 
     build_doughnut_graph(doughnut, doughnut_api_data)

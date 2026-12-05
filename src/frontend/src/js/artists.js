@@ -22,7 +22,7 @@ for (const artist of artists) {
                     <img class="card-img">
                 </div>
                 <p class="card-name">${artist.name}</p>
-                <p class="card-footer" title="${artist.plays} plays">${format_hours(artist.played_hours)}</p>
+                <p class="card-footer" title="${artist.stats.plays} plays">${format_hours(artist.stats.played_hours)}</p>
             </div>
         </a>`
     )

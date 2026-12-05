@@ -5,6 +5,7 @@ pub async fn most_played_genres(
     SessionExtractor(session): SessionExtractor,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    ResponseSortingWithDefault(response_sorting): ResponseSortingWithDefault,
     time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
 ) -> Result<Json<serde_json::Value>, ApiError> {
@@ -23,10 +24,10 @@ pub async fn most_played_genres(
 
     let genre_stat = GenreStat::group(&scrobbles);
 
-    let mut all_genres: Vec<GenreStat> = genre_stat.into_values().collect();
+    let genres: Vec<Stats<GenreStat>> = genre_stat.into_values().collect();
 
-    all_genres.sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
-    let select = response_filter.select(all_genres);
+    let response = response_sorting.sort(genres);
+    let response = response_filter.select(response);
 
-    return Ok(Json(serde_json::to_value(select).unwrap()));
+    return Ok(Json(serde_json::to_value(response).unwrap()));
 }

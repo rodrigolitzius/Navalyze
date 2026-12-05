@@ -1,10 +1,11 @@
 use crate::handlers::most_played::prelude::*;
-use crate::analysis::artists::ArtistStat;
+use crate::analysis::artists::ArtistData;
 
 pub async fn most_played_artists(
     SessionExtractor(session): SessionExtractor,
     RangeWithDefault(range): RangeWithDefault,
     ResponseFilterWithDefault(response_filter): ResponseFilterWithDefault,
+    ResponseSortingWithDefault(response_sorting): ResponseSortingWithDefault,
     ArtistRolesWithDefault(artist_roles): ArtistRolesWithDefault,
     time_range: Option<TimeRangeAndTimezone>,
     weekdays: Option<WeekdaysAndTimezone>
@@ -22,12 +23,11 @@ pub async fn most_played_artists(
         scrobbles = scrobbles.filter_time_range(time_range.range, time_range.timezone)
     }
 
-    let artist_stat = ArtistStat::group(&scrobbles, &artist_roles);
+    let artists = ArtistData::group(&scrobbles, &artist_roles)
+        .into_values().collect();
 
-    let mut all_artists: Vec<ArtistStat> = artist_stat.into_values().collect();
+    let response = response_sorting.sort(artists);
+    let response = response_filter.select(response);
 
-    all_artists.sort_by(|a, b| { b.played_hours.total_cmp(&a.played_hours)});
-    let select = response_filter.select(all_artists);
-
-    return Ok(Json(serde_json::to_value(select).unwrap()));
+    return Ok(Json(serde_json::to_value(response).unwrap()));
 }

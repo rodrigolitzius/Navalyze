@@ -1,5 +1,5 @@
 import { Chart } from "chart.js"
-import { build_daily_graph, build_time_graph, build_weekly_graph } from "./util"
+import { build_daily_graph, build_time_graph, build_weekly_graph, build_hourly_graph } from "./util"
 
 class GraphDataSource {
     daily() { }
@@ -76,6 +76,14 @@ async function build_configurable_graph(canvas, element, data_source) {
         let activity = await data_source.weekly()
 
         chart = build_weekly_graph(canvas, activity)
+    })
+
+    element.querySelector(".graph-type-hourly").addEventListener("click", async () => {
+        chart.destroy()
+
+        let activity = await data_source.hourly()
+
+        chart = build_hourly_graph(canvas, activity)
     })
 
     element.querySelector("input[checked]").click()

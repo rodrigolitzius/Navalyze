@@ -74,14 +74,8 @@ function build_daily_graph(ctx, api_data) {
         let data = new Array
 
         Object.entries(k[1]).forEach((k2, _) => {
-            let day_sec = parseInt(k2[0])
-            let [hour_part, minute_part] = [
-                Math.trunc(day_sec / (60 * 60)).toString().padStart(2, "0"),
-                ((day_sec / 60) % 60).toString().padEnd(2, "0")
-            ]
-
             data.push({
-                x: `${hour_part}:${minute_part}`,
+                x: `${parseInt(k2[0], 10) + 1}`,
                 y: k2[1]
             })
         })
@@ -93,7 +87,7 @@ function build_daily_graph(ctx, api_data) {
     })
 
     return new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
             datasets: datasets
         },
@@ -141,6 +135,47 @@ function build_weekly_graph(ctx, api_data) {
 
     return new Chart(ctx, {
         type: 'bar',
+        data: {
+            datasets: datasets
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                },
+            }
+        },
+    });
+}
+
+function build_hourly_graph(ctx, api_data) {
+    let datasets = new Array
+
+    Object.entries(api_data).forEach((k, _) => {
+        let data = new Array
+
+        Object.entries(k[1]).forEach((k2, _) => {
+            let day_sec = parseInt(k2[0])
+            let [hour_part, minute_part] = [
+                Math.trunc(day_sec / (60 * 60)).toString().padStart(2, "0"),
+                ((day_sec / 60) % 60).toString().padEnd(2, "0")
+            ]
+
+            data.push({
+                x: `${hour_part}:${minute_part}`,
+                y: k2[1]
+            })
+        })
+
+        datasets.push({
+            label: k[0],
+            data: data
+        })
+    })
+
+    return new Chart(ctx, {
+        type: 'line',
         data: {
             datasets: datasets
         },
@@ -252,4 +287,4 @@ function logout() {
     localStorage.clear()
 }
 
-export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, load_images, setup_timezone_select, secs_to_time_format, time_format_to_secs, logout }
+export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, build_hourly_graph, load_images, setup_timezone_select, secs_to_time_format, time_format_to_secs, logout }

@@ -36,6 +36,7 @@ async function languages_graphs(graph_div, type_selection) {
             async daily()    { return await api.get_languages_graph(48, 5, "daily").then((v) => v.json()) }
             async weekly()   { return await api.get_languages_graph(7,  5, "weekly").then((v) => v.json()) }
             async all_time() { return await api.get_languages_graph(50, 5, "all_time").then((v) => v.json()) }
+            async hourly()   { return await api.get_languages_graph(48, 5, "hourly").then((v) => v.json()) }
         }
     )
 
@@ -62,6 +63,7 @@ async function genres_graphs(graph_div, type_selection) {
             async daily()    { return await api.get_genres_graph(48, 5, "daily").then((v) => v.json()) }
             async weekly()   { return await api.get_genres_graph(7,  5, "weekly").then((v) => v.json()) }
             async all_time() { return await api.get_genres_graph(50, 5, "all_time").then((v) => v.json()) }
+            async hourly()   { return await api.get_genres_graph(48, 5, "hourly").then((v) => v.json()) }
         }
     )
 }
@@ -82,6 +84,7 @@ async function release_types_graphs(graph_div, type_selection) {
             async daily()    { return await api.get_release_types_graph(48, 5, "daily").then((v) => v.json()) }
             async weekly()   { return await api.get_release_types_graph(7,  5, "weekly").then((v) => v.json()) }
             async all_time() { return await api.get_release_types_graph(50, 5, "all_time").then((v) => v.json()) }
+            async hourly()   { return await api.get_release_types_graph(48, 5, "hourly").then((v) => v.json()) }
         }
     )
 }

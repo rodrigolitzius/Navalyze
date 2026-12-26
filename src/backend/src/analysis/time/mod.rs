@@ -1,6 +1,7 @@
 pub mod daily;
 pub mod date;
 pub mod weekly;
+pub mod hourly;
 
 use std::collections::HashMap;
 
@@ -39,7 +40,8 @@ pub fn group_type(
 ) -> HashMap<u64, f64> {
     return match artist_type {
         GraphTypeEnum::AllTime => date::group(data, resolution.expect("Resolution should not be None")),
-        GraphTypeEnum::Daily => daily::group(data, resolution.expect("Resolution should not be None")),
-        GraphTypeEnum::Weekly => weekly::group(data)
+        GraphTypeEnum::Daily => daily::group(data),
+        GraphTypeEnum::Weekly => weekly::group(data),
+        GraphTypeEnum::Hourly => hourly::group(data, resolution.expect("Resolution should not be None"))
     }
 }

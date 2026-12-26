@@ -57,6 +57,7 @@ build_configurable_graph(
     new class extends GraphDataSource {
         async daily()    { return {[album.name]: await api.get_album_graph(album_id, 48, "daily").then((v) => v.json())} }
         async weekly()   { return {[album.name]: await api.get_album_graph(album_id, 7, "weekly").then((v) => v.json())} }
-        async all_time() { return {[album.name]: await api.get_album_graph(album_id, 50, "all_time").then((v) => v.json())} }
+        async all_time() { return {[album.name]: await api.get_album_graph(album_id, 50, "all_time").then((v) => v.json()) } }
+        async hourly()   { return {[album.name]: await api.get_album_graph(album_id, 48, "hourly").then((v) => v.json())} }
     }
 )

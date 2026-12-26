@@ -54,5 +54,6 @@ build_configurable_graph(
         async daily()    { return {[track.name]: await api.get_track_graph(track_id, 48, "daily").then((v) => v.json())} }
         async weekly()   { return {[track.name]: await api.get_track_graph(track_id, 7, "weekly").then((v) => v.json())} }
         async all_time() { return {[track.name]: await api.get_track_graph(track_id, 50, "all_time").then((v) => v.json())} }
+        async hourly() { return {[track.name]: await api.get_track_graph(track_id, 48, "hourly").then((v) => v.json())} }
     }
 )

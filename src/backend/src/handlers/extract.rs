@@ -76,7 +76,7 @@ bitflags! {
 }
 
 pub enum GraphTypeEnum {
-    AllTime, Daily, Weekly
+    AllTime, Daily, Weekly, Hourly
 }
 
 pub struct StartTs(pub u64);
@@ -692,6 +692,7 @@ impl QueryParam for GraphType {
             "all_time" => GraphTypeEnum::AllTime,
             "daily" => GraphTypeEnum::Daily,
             "weekly" => GraphTypeEnum::Weekly,
+            "hourly" => GraphTypeEnum::Hourly,
             v => {
                 return Err(ApiError::BadRequest(
                     format!("{} on 'graph_type' parameter is not valid", v)));

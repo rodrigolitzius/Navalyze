@@ -60,7 +60,8 @@ build_configurable_graph(
     new class extends GraphDataSource {
         async daily()    { return {[artist.name]: await api.get_artist_graph(artist_id, 48, "daily").then((v) => v.json())} }
         async weekly()   { return {[artist.name]: await api.get_artist_graph(artist_id, 7, "weekly").then((v) => v.json())} }
-        async all_time() { return {[artist.name]: await api.get_artist_graph(artist_id, 50, "all_time").then((v) => v.json())} }
+        async all_time() { return {[artist.name]: await api.get_artist_graph(artist_id, 50, "all_time").then((v) => v.json()) } }
+        async hourly()   { return {[artist.name]: await api.get_artist_graph(artist_id, 48, "hourly").then((v) => v.json())} }
     }
 )
 

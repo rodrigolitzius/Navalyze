@@ -149,6 +149,61 @@ function build_weekly_graph(ctx, api_data) {
     });
 }
 
+function build_monthly_graph(ctx, api_data) {
+    let datasets = new Array
+
+    Object.entries(api_data).forEach((k, _) => {
+        let data = new Array
+
+        Object.entries(k[1]).forEach((k2, _) => {
+            let month = "None"
+
+            switch (k2[0]) {
+                case "0": month = "January"; break;
+                case "1": month = "February"; break;
+                case "2": month = "March"; break;
+                case "3": month = "April"; break;
+                case "4": month = "May"; break;
+                case "5": month = "June"; break;
+                case "6": month = "July"; break;
+                case "7": month = "August"; break;
+                case "8": month = "September"; break;
+                case "9": month = "October"; break;
+                case "10": month = "November"; break;
+                case "11": month = "December"; break;
+            }
+
+            data.push({
+                x: month,
+                y: k2[1]
+            })
+        })
+
+        datasets.push({
+            label: k[0],
+            data: data
+        })
+    })
+
+    return new Chart(ctx, {
+        type: 'bar',
+        data: {
+            datasets: datasets
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                },
+            },
+            datasets: {
+                bar: {maxBarThickness: 300}
+            }
+        },
+    });
+}
+
 function build_hourly_graph(ctx, api_data) {
     let datasets = new Array
 
@@ -185,6 +240,44 @@ function build_hourly_graph(ctx, api_data) {
                 y: {
                     beginAtZero: true
                 },
+            }
+        },
+    });
+}
+
+function build_yearly_graph(ctx, api_data) {
+    let datasets = new Array
+
+    Object.entries(api_data).forEach((k, _) => {
+        let data = new Array
+
+        Object.entries(k[1]).forEach((k2, _) => {
+            data.push({
+                x: k2[0],
+                y: k2[1]
+            })
+        })
+
+        datasets.push({
+            label: k[0],
+            data: data
+        })
+    })
+
+    return new Chart(ctx, {
+        type: 'bar',
+        data: {
+            datasets: datasets
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                },
+            },
+            datasets: {
+                bar: {maxBarThickness: 300}
             }
         },
     });
@@ -287,4 +380,4 @@ function logout() {
     localStorage.clear()
 }
 
-export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, build_hourly_graph, load_images, setup_timezone_select, secs_to_time_format, time_format_to_secs, logout }
+export {relative_time, format_hours, build_time_graph, build_daily_graph, build_weekly_graph, build_hourly_graph, build_monthly_graph, build_yearly_graph, load_images, setup_timezone_select, secs_to_time_format, time_format_to_secs, logout }

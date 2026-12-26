@@ -59,5 +59,7 @@ build_configurable_graph(
         async weekly()   { return {[album.name]: await api.get_album_graph(album_id, 7, "weekly").then((v) => v.json())} }
         async all_time() { return {[album.name]: await api.get_album_graph(album_id, 50, "all_time").then((v) => v.json()) } }
         async hourly()   { return {[album.name]: await api.get_album_graph(album_id, 48, "hourly").then((v) => v.json())} }
+        async monthly()  { return {[album.name]: await api.get_album_graph(album_id, 12, "monthly").then((v) => v.json())} }
+        async yearly()   { return {[album.name]: await api.get_album_graph(album_id, 0, "yearly").then((v) => v.json())} }
     }
 )

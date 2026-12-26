@@ -62,6 +62,8 @@ build_configurable_graph(
         async weekly()   { return {[artist.name]: await api.get_artist_graph(artist_id, 7, "weekly").then((v) => v.json())} }
         async all_time() { return {[artist.name]: await api.get_artist_graph(artist_id, 50, "all_time").then((v) => v.json()) } }
         async hourly()   { return {[artist.name]: await api.get_artist_graph(artist_id, 48, "hourly").then((v) => v.json())} }
+        async monthly()  { return {[artist.name]: await api.get_artist_graph(artist_id, 12, "monthly").then((v) => v.json())} }
+        async yearly()   { return {[artist.name]: await api.get_artist_graph(artist_id, 0, "yearly").then((v) => v.json())} }
     }
 )
 

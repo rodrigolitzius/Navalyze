@@ -1,5 +1,5 @@
 import { Chart } from "chart.js"
-import { build_daily_graph, build_time_graph, build_weekly_graph, build_hourly_graph } from "./util"
+import { build_daily_graph, build_time_graph, build_weekly_graph, build_hourly_graph, build_monthly_graph, build_yearly_graph } from "./util"
 
 class GraphDataSource {
     daily() { }
@@ -62,12 +62,28 @@ async function build_configurable_graph(canvas, element, data_source) {
         chart = build_time_graph(canvas, activity)
     })
 
+    element.querySelector(".graph-type-yearly").addEventListener("click", async () => {
+        chart.destroy()
+
+        let activity = await data_source.yearly()
+
+        chart = build_yearly_graph(canvas, activity)
+    })
+
     element.querySelector(".graph-type-daily").addEventListener("click", async () => {
         chart.destroy()
 
         let activity = await data_source.daily()
 
         chart = build_daily_graph(canvas, activity)
+    })
+
+    element.querySelector(".graph-type-monthly").addEventListener("click", async () => {
+        chart.destroy()
+
+        let activity = await data_source.monthly()
+
+        chart = build_monthly_graph(canvas, activity)
     })
 
     element.querySelector(".graph-type-weekly").addEventListener("click", async () => {

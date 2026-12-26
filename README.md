@@ -16,12 +16,16 @@ This is what Navalyze currently supports:
 - A list of your most played playlists/artists/albums/tracks. Artists may include composers, album artists and regular artists (You can choose)
 - Most played songs by a specific artist
 - Statistics for any playlist/artist/album/track (For example, albums and playlists show all tracks and how much you played each one)
-- A graph of activity over time for your playlists/artists/albums/tracks and genres/languages/release-types.
-- A graph for how frequently you play songs during your day
 - A list of your recently played songs
+- Graphs of activity over time for your playlists/artists/albums/tracks and genres/languages/release-types. Graphs include:
+    - All time graph (From first play to last)
+    - Yearly graph
+    - Monthly graph
+    - Weekly graph
+    - Hourly graph 
 
 Additionally:
-- You can filter your scrobbles by starting/ending date and time, so you can analyze your history from/to any point in time.
+- You have plenty of filters to selectively choose your scrobbles and what data to analyze. You can filter by starting/ending date and time, weekdays (Monday to Sunday), and by time (00:00 AM to 23:59 PM).
 - Your scrobbles are automatically updated.
 - Everything uses the duration of the songs for the analysis rather than the play count. This is often times more accurate since, for example, 10 plays on a 5m song is much more than 10 plays on a 2m song
 - History is analyzed per user.

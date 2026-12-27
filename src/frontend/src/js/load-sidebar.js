@@ -184,6 +184,10 @@ document.querySelectorAll("button#ts-set-time").forEach(function (button) {
             new_time = now
         }
 
+        if (button_class == "ts-set-last-day") {
+            new_time = now.subtract({days: 1})
+        }
+
         if (button_class == "ts-set-last-week") {
             new_time = now.subtract({weeks: 1})
         }
@@ -194,6 +198,19 @@ document.querySelectorAll("button#ts-set-time").forEach(function (button) {
 
         if (button_class == "ts-set-last-year") {
             new_time = now.subtract({years: 1})
+        }
+
+        // Current time
+        if (button_class == "ts-set-this-day") {
+            new_time = now.startOfDay()
+        }
+
+        if (button_class == "ts-set-this-month") {
+            new_time = now.with({ day: 1 }).startOfDay()
+        }
+
+        if (button_class == "ts-set-this-year") {
+            new_time = now.with({year: now.year, month: 1, day: 1}).startOfDay()
         }
 
         // ===== Absolute Time ======
@@ -320,17 +337,22 @@ document.getElementById("submit-filter").addEventListener("click", function () {
     let start_string = document.getElementById("start-ts").value
     let end_string = document.getElementById("end-ts").value
 
-    if (start_string != "") {
+    console.log(start_string, end_string)
+
+    if (start_string == "") {
+        localStorage.removeItem("start_ts")
+    } else if (start_string != null) {
         let start_ts = Math.floor(Temporal.PlainDateTime.from(start_string.slice(0, 16)).toZonedDateTime(timezone).epochMilliseconds / 1000)
         localStorage.setItem("start_ts", start_ts)
     }
 
-    if (end_string != "") {
+    if (end_string == "") {
+        localStorage.removeItem("end_ts")
+
+    } else if (end_string != null) {
         let end_ts = Math.floor(Temporal.PlainDateTime.from(end_string.slice(0, 16)).toZonedDateTime(timezone).epochMilliseconds / 1000)
         localStorage.setItem("end_ts", end_ts)
     }
-
-    console.log(start_time, end_time)
 
     if (Number.isFinite(start_time)) {
         localStorage.setItem("start_time", start_time)

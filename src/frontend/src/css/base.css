@@ -202,16 +202,14 @@ html {
         }
     }
 
-    /* ===== Atalhos (Now, Last week... e meses) como chips ===== */
-    form > div:has(> button[class^="ts-set-"]) {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
+    .preset-group {
+        * {
+            margin-bottom: 5px;
+        }
 
-    /* junta as duas linhas de meses */
-    form > div:has(> .ts-set-august) {
-        margin-top: -10px;
+        :last-child {
+            margin-bottom: unset;
+        }
     }
 
     button[class^="ts-set-"] {
